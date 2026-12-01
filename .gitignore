@@ -12,3 +12,5 @@ preventivo/node_modules/
 preventivo/dati-locali.json
 preventivo/*.dotx
 preventivo/out/
+preventivo/*.docx
+preventivo/*.pdf

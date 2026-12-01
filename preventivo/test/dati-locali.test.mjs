@@ -31,3 +31,8 @@ test("telefono troppo corto", () => {
 	const p = write("corto.json", '{"telefono":"12"}');
 	assert.throws(() => loadLocalData(p), /telefono/);
 });
+
+test("numero d'esempio rifiutato", () => {
+	const p = write("esempio.json", '{"telefono":"+39 000 000 0000"}');
+	assert.throws(() => loadLocalData(p), /esempio/);
+});

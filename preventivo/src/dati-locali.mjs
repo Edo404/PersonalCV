@@ -20,5 +20,9 @@ export function loadLocalData(path) {
 	if (typeof telefono !== "string" || (telefono.match(/\d/g) ?? []).length < 6) {
 		throw new Error(`Nel file ${path} il campo "telefono" manca o ha meno di 6 cifre.`);
 	}
+	// Reject the all-zero number of dati-locali.example.json
+	if (/^0+$/.test(telefono.replace(/\D/g, "").replace(/^(00)?39/, ""))) {
+		throw new Error(`Nel file ${path} c'è ancora il numero d'esempio: scrivi il tuo numero di telefono.`);
+	}
 	return { telefono };
 }

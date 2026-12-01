@@ -22,4 +22,4 @@ Genera `Preventivo-sito-web.dotx`, un modello Word di una pagina A4 con lo stile
 - `powershell -ExecutionPolicy Bypass -File verifica.ps1`: apre il modello in Word, controlla che stia in una pagina ed esporta `out/preventivo-prova.pdf` controllando i font incorporati. Con `-VociExtra 2` prova anche con 6 voci di prezzo.
 
 ## Attenzione
-`dati-locali.json`, il `.dotx` generato e `out/` sono ignorati da git perché contengono il tuo telefono: il repo è pubblico. Non aggiungerli a mano.
+`dati-locali.json`, il `.dotx` generato, `out/` e i preventivi `.docx` o `.pdf` salvati in questa cartella sono ignorati da git perché contengono il tuo telefono o i dati dei clienti: il repo è pubblico. Non aggiungerli a mano. Se in `dati-locali.json` resta il numero d'esempio, `npm run genera` si ferma.
