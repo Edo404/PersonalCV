@@ -6,3 +6,9 @@ dist-ssr
 
 # brainstorming visual companion
 .superpowers/
+
+# quote template: local data and generated files
+preventivo/node_modules/
+preventivo/dati-locali.json
+preventivo/*.dotx
+preventivo/out/
