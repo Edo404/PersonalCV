@@ -1,142 +1,142 @@
-# PersonalCV — Portfolio di Edoardo Gamurrini
+# PersonalCV: note tecniche e diario delle sessioni
 
-Sito portfolio personale (single page) di Edoardo Gamurrini: presentazione, certificazioni, progetti, form contatti.
+Portfolio di Edoardo Gamurrini · repo https://github.com/Edo404/PersonalCV (branch `master`) · live https://edoardogamurrini.netlify.app/ (it) e `/en/` (en). Netlify: ogni push su `master` builda e pubblica (30-60 s).
 
-- **Repo:** https://github.com/Edo404/PersonalCV (branch principale: `master`)
-- **Live:** https://edoardogamurrini.netlify.app/
-- **Deploy:** Netlify con deploy continuo — ogni push su `master` avvia build e pubblicazione automatiche.
+**Leggere anche:** `PROJECT_CLAUDE.md` (scopo, requisiti, architettura, decisioni) e `DESIGN.md` (colori, font, componenti, movimento). Regola generale: **non cambiare il design senza richiesta esplicita**.
 
-## Stack
-
-- **React 19 + Vite 7**, JavaScript (niente TypeScript), nessun router, nessuna libreria UI.
-- **CSS puro** in un unico file globale: `src/index.css` (variabili colore e font su `:root`). Nessun CSS-in-JS / Tailwind.
-- **Font (ottobre 2026), self-hosted con Fontsource** e importati in `src/main.jsx`:
-  - `--font-display`: **Bricolage Grotesque** (variabile, con optical size), per tutti i titoli `h1–h4` (peso 700, tracking -0.02em);
-  - `--font-body`: **Instrument Sans** (variabile), per testo, bottoni, form e navbar.
-  - Non usare link a Google Fonts né tornare al font di sistema.
-- **Font Awesome 4.7** da CDN (caricato in `index.html`); le icone sono usate come glifi unicode (`<i className="fa">{""}</i>`).
-- **Netlify Forms** per il form contatti.
-- **Bilingue IT/EN** con un sistema i18n fatto in casa (`src/i18n/`), senza librerie. Italiano su `/`, inglese su `/en/`.
-- **Prerender statico (SEO + agenti AI):** la build genera HTML completo per ogni lingua con `react-dom/server`; il client fa `hydrateRoot`. Nessun router, nessun framework SSR.
-
-## Storia
-
-Il sito era originariamente HTML/CSS/JS vanilla (`index.html` + `styles.css` + `script.js`). Nel settembre 2026 è stato migrato a React **mantenendo identico il design**: `styles.css` è stato spostato così com'è in `src/index.css` e il markup/le classi CSS sono state preservate 1:1. Regola: **non cambiare il design** senza richiesta esplicita.
-
-## Comandi
-
+## Stack e comandi
+React 19 + Vite 7 (JavaScript), CSS unico `src/index.css`, i18n fatto in casa, prerender con `react-dom/server`, font Fontsource (Bricolage Grotesque, Instrument Sans), Font Awesome 4.7 da CDN, Netlify Forms.
 ```bash
-npm install      # dipendenze
-npm run dev      # dev server su http://localhost:5173
-npm run build    # client build + SSR build + prerender → dist/index.html (it), dist/en/index.html (en), robots.txt, sitemap.xml, llms.txt
-npm run preview  # serve la build locale (http://localhost:4173, provare / e /en/)
-npm run check:i18n  # verifica che IT/EN abbiano le stesse chiavi, i tag una label italiana e ogni card description { it, en }
-npm run check:seo   # (dopo build) verifica title, canonical, hreflang, JSON-LD, contenuto prerenderizzato e file per crawler
+npm run dev         # http://localhost:5173, NON prerenderizzato (createRoot): ok per lavorare, non per SEO/idratazione
+npm run build       # vite build + SSR build (dist-ssr) + scripts/prerender.mjs → dist/index.html, dist/en/index.html, robots.txt, sitemap.xml, llms.txt
+npm run preview     # http://localhost:4173, serve dist: provare / e /en/
+npm run check:i18n  # chiavi IT/EN uguali, label italiana per ogni tag, description {it,en}, campi CV completi
+npm run check:seo   # dopo build: title, canonical, hreflang, h1, JSON-LD, form Netlify, token Search Console, file crawler
+```
+Dopo ogni modifica a testi o dati: `check:i18n` → `build` → `check:seo`, poi verifica visiva in `preview`.
+
+## File
+```
+index.html            template: <!--app-head--> e <!--app-html--> riempiti dal prerender; copia nascosta del form Netlify "contact"
+netlify.toml          build "npm run build", publish "dist" (dist/en/index.html servito su /en/)
+public/               og-image.png 1200×630 · _EG_CV_ENG.pdf · privacyPolicy.txt (solo IT) · flags/it.svg, en.svg · postsPics/
+scripts/              check-i18n.mjs · prerender.mjs · check-seo.mjs
+docs/superpowers/     spec e piani storici (navbar+i18n, SEO) del 2026-10-06
+src/main.jsx          lingua da langFromPath(location.pathname); hydrateRoot se #root ha già markup, altrimenti createRoot; import font
+src/entry-server.jsx  render(lang) con renderToString (usato solo dal prerender)
+src/seo.js            SITE_URL, GOOGLE_SITE_VERIFICATION, PERSON, ISSUERS, AI_CRAWLERS; headTags(), jsonLd(), robotsTxt(), sitemapXml(), llmsTxt()
+src/App.jsx           Header, <main>(Hero, About, Resume, Projects, Contact), CookieBanner, footer
+src/data/items.js     certificazioni e progetti (ordine = ordine in pagina) + mappa logos
+src/data/resume.js    timeline (dal più recente) e skills, testi {it,en}
+src/i18n/             it.js, en.js (stesse chiavi; en.tags vuoto) · LanguageContext.jsx ({lang,t}, LANGUAGES) · paths.js (LANG_PATHS, langFromPath)
+src/components/       Header, Hero, About, Resume, Projects, ProjectCard, Contact, CookieBanner
+src/utils/            scroll.js (scrollToSection) · analytics.js (GA con ID placeholder UA-XXXXX-Y)
 ```
 
-Dopo ogni modifica ai testi o a `items.js` lanciare `npm run check:i18n`, `npm run build` e `npm run check:seo`. In `npm run dev` le pagine NON sono prerenderizzate (il client usa `createRoot`): per verificare SEO e idratazione usare `build` + `preview`.
+## Procedure
+**Certificazione o progetto** in `src/data/items.js`:
+- campi: `type` ("certification"|"project"), `title` (nome ufficiale, univoco: è la key React e serve a `DECK_TITLES`), `description` `{it,en}`, `image` `/postsPics/...`, `imageStyle` opzionale (`certImg` 270×200, `badgeImg` 200×200), `tags` (chiavi inglesi), `logos`, `link` (bottone), `titleLink` (titolo cliccabile; se inizia con `#` fa scroll interno), `parent`/`sub` per le sotto-certificazioni;
+- tag nuovo → etichetta in `it.js` → `tags`;
+- ente nuovo → voce in `logos` (items.js) **e** nome ufficiale in `ISSUERS` (seo.js);
+- certificazione nuova da mettere nel mazzo della hero → aggiornare `DECK_TITLES` in `Hero.jsx`.
 
-## Struttura
+**Testi**: solo nei dizionari, entrambe le lingue, letti con `t("sezione.chiave")`. Eccezioni volute: `ROLES` della hero e titoli dei corsi.
 
-```
-index.html                 # template: marker <!--app-head--> e <!--app-html--> riempiti dal prerender + form Netlify statico nascosto
-netlify.toml               # build: npm run build, publish: dist (Netlify serve dist/en/index.html su /en/, piano gratuito)
-public/                    # file statici serviti dalla root (/...)
-  og-image.png             # anteprima 1200×630 per LinkedIn/WhatsApp/X (foto, nome, ruolo)
-  _EG_CV_ENG.pdf           # CV scaricabile dal bottone "Scarica il CV (PDF)" nella sezione Esperienza (solo inglese)
-  privacyPolicy.txt        # linkato dal banner cookie (solo italiano)
-  flags/                   # it.svg, en.svg per il selettore lingua
-  postsPics/               # tutte le immagini (foto profilo edoardo-gamurrini.png, favicon title-img.png, certificati, loghi, screenshot progetti)
-scripts/
-  check-i18n.mjs           # controllo completezza traduzioni (npm run check:i18n)
-  prerender.mjs            # ultimo passo della build: scrive le pagine IT/EN e robots.txt, sitemap.xml, llms.txt
-  check-seo.mjs            # controllo dell'output di build (npm run check:seo)
-docs/superpowers/          # spec e piani delle modifiche più grandi
-src/
-  main.jsx                 # bootstrap client: lingua dall'URL, hydrateRoot se la pagina è prerenderizzata, altrimenti createRoot
-  entry-server.jsx         # render(lang) con renderToString, usato solo da prerender.mjs
-  seo.js                   # SITE_URL, dati persona, <head> (meta, OG, hreflang, JSON-LD), robots.txt, sitemap.xml, llms.txt
-  App.jsx                  # compone le sezioni + footer
-  index.css                # TUTTO lo stile del sito
-  data/items.js            # DATI di certificazioni e progetti + mappa loghi
-  data/resume.js           # DATI del CV: timeline (esperienze + formazione, dalla più recente) e skills, testi { it, en }
-  i18n/
-    it.js, en.js           # dizionari (stesse chiavi; en.tags vuoto perché i tag sono già in inglese)
-    LanguageContext.jsx    # LanguageProvider({ lang }) + useLanguage() → { lang, t }, LANGUAGES
-    paths.js               # LANG_PATHS { it: "/", en: "/en/" }, langFromPath(pathname)
-  components/
-    Header.jsx             # navbar "a pillola" scura: foto, sezioni, CTA Contattami, selettore lingua, menu ⋮ su mobile
-    Hero.jsx               # sezione #home: ruolo rotante + mazzo di badge
-    About.jsx              # sezione #about + bottone "Collegati" (LinkedIn)
-    Resume.jsx             # sezione #experience "Esperienza e formazione": timeline verticale + skills + link al PDF
-    Projects.jsx           # sezione #projects: filtro Certifications/Projects, espansione sotto-certificazioni
-    ProjectCard.jsx        # singola card + hook useFade (dissolvenza 300ms)
-    Contact.jsx            # sezione #contact: form Netlify + link social
-    CookieBanner.jsx       # banner cookie + bottone 🍪 per riaprirlo
-  utils/
-    scroll.js              # scrollToSection: smooth scroll per i link #ancora
-    analytics.js           # enable/disableTrackingCookies (Google Analytics, ID placeholder UA-XXXXX-Y)
-```
+**CV**: aggiornare `src/data/resume.js` (`kind` work/education, `role`, `place`, `period`, `summary` tutti `{it,en}`, `org`, `url`) e, se cambia il PDF, `public/_EG_CV_ENG.pdf` con lo stesso nome.
+- Il lavoro con "oggi"/"present" nel periodo diventa `worksFor` nel JSON-LD, le voci `education` diventano `alumniOf`.
+- Se cambiano azienda attuale o numero di lauree, aggiornare le asserzioni in `check-seo.mjs`.
 
-## Come fare le modifiche più comuni
+**Screenshot dei progetti**: ritagliare sul contenuto prima di inserirli (la card su mobile è circa 1.55:1 e taglia i bordi).
+- Su Windows: Edge headless per leggere WebP e ritagliare via HTML, poi System.Drawing in PowerShell per salvare JPG al 85%.
+- System.Drawing non legge WebP.
 
-### Aggiungere una certificazione o un progetto
-Aggiungere un oggetto all'array `items` in `src/data/items.js` (l'ordine dell'array = ordine di visualizzazione). Mettere l'immagine in `public/postsPics/` e referenziarla con path assoluto `/postsPics/...`.
+**Dominio proprio** (se arriverà):
+- cambiare `SITE_URL` in seo.js e `SITE` in check-seo.mjs;
+- rigenerare `og-image.png`, che contiene l'URL;
+- creare una nuova proprietà Search Console e un nuovo token.
 
-Campi:
-- `type`: `"certification"` o `"project"` (determina in quale filtro compare e il testo del bottone: "Vedi certificato / View Certification" vs "Vedi codice / View Source Code </>").
-- `title` (nome ufficiale, non si traduce; usato anche come `key` React → deve essere **univoco**), `link` (bottone principale).
-- `description`: **oggetto** `{ it: "...", en: "..." }`. Schema usato: IT "Certificazione <titolo> di <ente>, conseguita a <mese> <anno>", EN "<titolo> Certification by <ente> taken on <Month> <Year>".
-- `image`, `imageStyle` opzionale (es. `certImg` 270×200, `badgeImg` 200×200).
-- `tags`: array di chiavi **in inglese** (il filtro lavora sulle chiavi). Per un tag nuovo aggiungere la label italiana in `src/i18n/it.js` → `tags` (in inglese si mostra la chiave stessa).
-- `logos`: array di chiavi della mappa `logos` (microsoft, linkedin, pmi, nasba, bocconi, pendo, claude). Per un nuovo ente, aggiungere prima la voce in `logos`.
-- `titleLink` opzionale: rende cliccabile il titolo (se inizia con `#` fa smooth scroll interno).
-- `parent: true`: la card mostra il bottone freccia che espande/chiude le sotto-certificazioni.
-- `sub: true`: card nascosta finché il `parent` non viene espanso (attualmente le 12 certificazioni PMI/LinkedIn legate a "Career Essentials in Project Management").
+**Pubblicare**: push su `master` solo quando Edoardo lo chiede.
+1. Prima `git fetch` e controllare commit remoti: Edoardo lavora anche da altre sessioni. In quel caso fare rebase su origin/master, rifare build e controlli, poi push.
+2. Per verificare il deploy, ciclo `curl` sul sito live finché compare il contenuto nuovo.
 
-### Cambiare testi
-Tutti i testi dell'interfaccia stanno nei dizionari `src/i18n/it.js` e `src/i18n/en.js` (sezioni `nav`, `hero`, `about`, `projects`, `contact`, `footer`, `cookie`): modificare **sempre entrambi** con le stesse chiavi. Nei componenti si leggono con `const { t } = useLanguage(); t("hero.subtitle")`. Il testo About è testo semplice: niente grassetti né emoji (richiesta di Edoardo). Mai scrivere testo visibile direttamente nel JSX. Eccezioni volute: i ruoli rotanti della hero (`ROLES` in `Hero.jsx`) restano in inglese in entrambe le lingue, i titoli delle card sono nomi ufficiali.
+## Vincoli tecnici da non rompere
+- **Lingua dall'URL** (`/` it, `/en/` e `/en` en). Nessun `localStorage` per la lingua. I link del selettore sono `<a href hreflang>`, mantengono l'hash e lasciano al browser Ctrl/Cmd/Shift/Alt-click e i click non primari.
+- **Prerender** (`prerender.mjs`): inserire head e HTML con funzioni di sostituzione (`replace(marker, () => html)`), così `$&` o `$'` nei testi non corrompono la pagina. Il title "dev-only" del template viene rimosso; deve restare un solo `<title>`. `dist-ssr` è temporaneo e ignorato da git.
+- **Idratazione**: lo stato iniziale deve essere uguale su server e client. Niente `window`, `localStorage` o date variabili nel render; usarli solo negli effetti.
+- **Form Netlify**: modificando campi in `Contact.jsx`, aggiornare anche la copia nascosta in `index.html`. Invio con POST nativo, senza fetch.
+- **Filtri** (`Projects.jsx`):
+  - `activeFilter` = `{ type, tag: null | {kind:"tag"|"logo", value} }`; `shownFilter` è in ritardo di 300ms per la dissolvenza;
+  - un tag presente su tutte le card della sezione equivale a "mostra tutto";
+  - con un tag attivo le `sub` sono visibili e la freccia del parent è nascosta.
+- **Navbar**: `openMenu` = `null | "sections" | "language"`, chiusura con click fuori (`pointerdown`) ed Esc.
+- **Timeline** (`Resume.jsx`): listener di scroll passivo + `requestAnimationFrame`, scrive `--progress` e la classe `is-active` sui dot, senza stato React.
+- **Hero**: `ROLE_INTERVAL_MS` 2400; inclinazione del mazzo con variabili CSS, senza stato React; `.hero-visual` nascosto sotto 768px. Il "battito" del mazzo e lo step-sequencer sono stati rimossi: non reintrodurli.
+- **Cookie**: `localStorage["cookiePreference"]` (`accepted`/`declined`); banner dopo 1s.
+- **SEO**:
+  - il nome "Edoardo Gamurrini" resta in title, h1, inizio About, alt della foto e JSON-LD;
+  - il meta `google-site-verification` non va rimosso, altrimenti Search Console revoca la verifica;
+  - in seo.js solo "IT" come Paese, nessuna email.
+- **Stile**: tab nei file JS/JSX, componenti `export default function`, commenti brevi in inglese. Tutto lo stile in `src/index.css`, breakpoint unico 768px.
 
-### Cambiare il CV
-- PDF: sostituire `public/_EG_CV_ENG.pdf` mantenendo lo stesso nome.
-- Sezione "Esperienza e formazione": aggiornare `src/data/resume.js` (stessa fonte del PDF). Ogni voce: `kind` (`work`/`education`), `role`, `place`, `period`, `summary` tutti `{ it, en }`, `org` stringa, `url` sito dell'azienda/università (il nome in pagina è un link, stesso colore del testo e arancione in hover; finisce anche nel JSON-LD). Descrizioni brevi (1-2 frasi), con parole chiave concrete e nessun fatto non presente nel CV. Il lavoro attuale ha `period` con "oggi"/"present" e diventa `worksFor` nel JSON-LD; le voci `education` diventano `alumniOf`. `npm run check:i18n` verifica che ogni campo abbia entrambe le lingue.
+## Note di ambiente (Windows, Git Bash)
+- Avvisi "LF will be replaced by CRLF": normali.
+- Per le modifiche su più righe preferire script `node` o lo strumento Edit: `sed` con `\n` nel testo sostitutivo e il `\n` dentro template literal hanno già causato errori.
+- `/tmp` in Git Bash non coincide con il `/tmp` visto da Node: usare percorsi assoluti dello scratchpad.
+- Edge headless (`msedge --headless=new --screenshot`):
+  - va bene per screenshot desktop;
+  - su mobile la larghezza minima della finestra falsa il layout: usare il pannello browser con preset mobile;
+  - non scorre alle ancore di una SPA.
+- I server `npm run dev` / `vite preview` avviati in background si fermano dopo circa 10 minuti.
 
-## Dettagli di comportamento da preservare
+# Diario delle sessioni
+Ultimo aggiornamento: 2026-12-01
 
-- **Filtro card:** cliccando un filtro, le card visibili sfumano (300ms) e solo dopo compaiono quelle nuove (`activeFilter` aggiorna subito i bottoni, `shownFilter` è ritardato di 300ms). Cambiando filtro le sotto-certificazioni si richiudono.
-- **Filtro per tag/ente:** le pill dei tag e dei loghi nelle card sono `<button>` cliccabili. Il click filtra la sezione attuale per quel tag o ente (`activeFilter.tag = { kind: "tag" | "logo", value }`), con la stessa dissolvenza, e mostra una pill arancione `✕` sotto i bottoni per rimuoverlo. Con un tag attivo le sotto-certificazioni corrispondenti appaiono direttamente e il bottone freccia del parent è nascosto. Un tag presente su tutte le card della sezione (es. "Certification") equivale a "mostra tutto".
-- **Form Netlify in una SPA:** Netlify rileva i form solo nell'HTML statico al deploy, per questo in `index.html` c'è una **copia nascosta** del form `contact` con gli stessi campi. Se si aggiungono/rinominano campi in `Contact.jsx`, aggiornare anche la copia in `index.html`. L'invio è un normale POST nativo (nessun fetch).
-- **Cookie:** la scelta è salvata in `localStorage["cookiePreference"]` (`accepted`/`declined`); il banner compare dopo 1s se non c'è scelta.
-- **Hero (ridisegnata a ottobre 2026):** layout a due colonne (una sotto 768px), configurata in `Hero.jsx`:
-  - `ROLES`: il ruolo sotto il titolo cambia ogni `ROLE_INTERVAL_MS` (2,4s, una battuta a 100 BPM) con scorrimento verticale (Software Analyst / AI Software Developer / Product Builder).
-  - `DECK_TITLES`: i badge mostrati nel mazzo a destra, presi da `items.js` per titolo (da aggiornare a mano quando arrivano nuove certificazioni). Il mazzo si apre a ventaglio all'hover, si inclina col mouse e porta a `#projects`.
-  - Animazioni solo con `transform`/`opacity`, senza librerie. Con `prefers-reduced-motion` il ruolo resta fisso e le transizioni sono disattivate. Entrata del testo via `.fade-in` + `.delay-1..3`.
-  - Su richiesta di Edoardo sono stati **rimossi** il "battito" del mazzo e lo step-sequencer di barre in basso: non reintrodurli.
-- **Navbar (ottobre 2026, stile ispirato a un riferimento fornito da Edoardo):** pillola fissa centrata in alto, sfondo `--gray-900`, CTA "Contattami" arancione (`--secondary`) con testo bianco. Nessun effetto allo scroll. Ordine: foto (→ `#home`) · Chi sono · Esperienza · Certificazioni & Progetti · Contattami · selettore lingua (bandiera + codice + freccia, tendina scura). Su mobile: foto · ⋮ · Contattami · bandiera; le sezioni compaiono **solo** cliccando ⋮. I menu si chiudono con click su una voce, click fuori o Esc (`openMenu`: `null | "sections" | "language"`).
-- **Bottoni in stile "pill" (allineati alla navbar):** raggio pieno (`999px`), altezza minima 48px, peso 600, nessun sollevamento in hover, leggero `scale(0.97)` al click.
-  - Primario (`.btn`, `.submit-btn`, `.nav-cta`, filtro attivo, accetta cookie): arancione `--secondary` con **testo bianco** (scelta di Edoardo), hover `--secondary-dark`.
-  - Secondario (`.btn-outline`, bottone tondo `.btn-career` delle sotto-certificazioni): bordo `--gray-900` trasparente, hover pieno scuro.
-  - Filtro Certificazioni/Progetti (`.filter-buttons`): pillola scura come la navbar, opzione attiva arancione.
-  - Nuovi bottoni devono seguire queste classi, non introdurre angoli squadrati.
-- **Lingua dall'URL:** `/` = italiano, `/en/` (anche `/en`) = inglese, decisa da `langFromPath`. Il selettore lingua contiene link `<a href hreflang>` all'altra URL e mantiene l'ancora corrente (`/#projects` → `/en/#projects`). Nessuna persistenza in `localStorage` (rimossa di proposito: la lingua deve dipendere solo dall'URL per SEO e link condivisi). Privacy policy solo in italiano, CV solo in inglese (scelte esplicite).
-- **SEO e agenti AI (ottobre 2026):**
-  - Obiettivo: primo risultato su Google per "Edoardo Gamurrini" e contenuti leggibili dagli agenti AI senza JavaScript.
-  - `<title>`, meta description e ruolo stanno nei dizionari (`meta.title`, `meta.description`, `meta.jobTitle`); il resto dell'`<head>` è in `src/seo.js`.
-  - Il nome completo "Edoardo Gamurrini" deve restare in title, h1 ("Ciao, sono Edoardo Gamurrini!"), inizio del testo About, alt della foto e JSON-LD. Non rimuoverlo.
-  - JSON-LD `ProfilePage` + `Person`: certificazioni generate da `items.js` (enti dalla mappa `ISSUERS` in `seo.js`: per un nuovo ente aggiungere lì il nome ufficiale), competenze dai tag.
-  - `robots.txt` consente esplicitamente i crawler AI (lista `AI_CRAWLERS`); `llms.txt` è un riassunto in inglese generato da dizionario EN e `items.js`.
-  - Dominio: `SITE_URL` in `src/seo.js` (e la costante in `scripts/check-seo.mjs`). Se si passa a un dominio proprio, cambiare entrambe e rigenerare `public/og-image.png` (contiene l'URL).
-  - Luogo: solo "Italia", nessuna città; email mai esposta nei metadati.
-  - Google Search Console (ottobre 2026): proprietà di tipo **"Prefisso URL"** `https://edoardogamurrini.netlify.app/`, verificata con il meta tag `google-site-verification` (costante `GOOGLE_SITE_VERIFICATION` in `src/seo.js`, controllata da `check:seo`), e `sitemap.xml` inviata. Una proprietà di tipo "Dominio" non è usabile su `netlify.app` (richiede un record TXT DNS). **Non rimuovere il meta tag**, altrimenti Google revoca la verifica. Se si passa a un dominio proprio serve una nuova proprietà e un nuovo token.
-  - Ancora a carico di Edoardo: link al sito da LinkedIn (info di contatto, "In primo piano") e dal profilo GitHub.
-- **Sezione "Esperienza e formazione" (`#experience`, ottobre 2026):** subito dopo About e prima di Certificazioni & Progetti (scelta da portfolio: i recruiter cercano prima ruoli e aziende, le certificazioni fanno da prova a supporto). Sfondi alternati in tutta la pagina: Hero grigio, About bianco, Esperienza grigio (`--primary-gray`), Certificazioni & Progetti bianco (card con bordo `--gray-200` per staccarsi dal fondo), Contatti scuro. Timeline verticale minimale: linea grigia con riempimento arancione che segue lo scroll (`--progress` = posizione del centro dello schermo sulla lista, calcolato in `Resume.jsx` con listener passivo + `requestAnimationFrame`) e un dot per voce che diventa arancione quando la linea lo raggiunge (classe `is-active`). Sotto: skills e lingue in una griglia a 2 colonne (1 su mobile) e bottone secondario "Scarica il CV (PDF)". Telefono ed email del PDF NON vanno pubblicati sul sito.
-- **Mazzo di certificazioni della hero:** visibile solo su desktop; sotto 768px `.hero-visual` è nascosto.
-- **Bottone di About:** "Collegati / Connect" con il logo LinkedIn blu di `logos.linkedin` (lo stesso dei filtri) dentro un riquadro bianco (`.btn-logo`), apre il profilo LinkedIn (il CV non si apre più da qui: si scarica dalla sezione Esperienza).
-- **Bottone dei progetti:** icona GitHub di Font Awesome + "Vedi il codice / View source code" (niente `</>`).
-- **Responsive:** breakpoint unico a 768px in `index.css` (navbar con menu ⋮, hero e about su una colonna).
+## Prossimi passi e problemi aperti
+- **Form contatti non verificato dopo il prerender**: inviare un messaggio di prova dal sito live e controllare Netlify → Forms.
+- **Search Console**: controllare che la sitemap passi da "Impossibile recuperare" a "Riuscita"; se resta in errore, rimuoverla e reinviarla, poi usare Controllo URL su `/` e `/en/` e seguire "Pagine" e "Rendimento".
+- **A carico di Edoardo**: link al sito da LinkedIn (info di contatto, "In primo piano") e dal campo "Website" del profilo GitHub.
+- **Google Analytics**: `analytics.js` ha ancora l'ID placeholder `UA-XXXXX-Y` (Universal Analytics, dismesso), quindi accettare i cookie non traccia nulla. Decidere se configurare GA4 (aggiornando banner e privacy policy) o togliere il tracciamento.
+- **Contrasto**: testo bianco su arancione circa 2,3:1, accettato da Edoardo; eventuale proposta di arancione più scuro solo per i bottoni.
+- **Screenshot kint.ch**: su mobile la frase a destra è leggermente tagliata; si può ritagliare come quello di studioroccaromana.
+- **`.impeccable/`** (locale, non tracciata): contiene un'eccezione obsoleta per Inter; si può cancellare.
+- **`DECK_TITLES`** della hero va aggiornato a mano quando arrivano nuove certificazioni.
 
-## Convenzioni
+## Sessioni (la più recente in cima)
 
-- Indentazione con tab nei file JS/JSX; componenti come `export default function`.
-- Commenti brevi, in inglese nel codice nuovo; alcuni commenti del banner cookie sono in italiano (ereditati dall'originale).
-- Stili inline presenti nel markup originale sono stati mantenuti come oggetti `style={{...}}`.
+### 2026-12-01: documentazione di progetto
+- Richieste: creare `PROJECT_CLAUDE.md` e `CLAUDE.md` secondo il protocollo di sessione (project funzionale, claude tecnico), aggiornare il design e il resto del contesto, poi push.
+- Modifiche e file toccati: nuovo `PROJECT_CLAUDE.md` (scopo, requisiti, architettura, scelte, convenzioni, decisioni dal 2025), nuovo `DESIGN.md` (token, tipografia, componenti, movimento, immagini, divieti), `CLAUDE.md` riscritto in note tecniche più diario. Contenuto del vecchio CLAUDE.md redistribuito nei tre file senza perdite.
+- Comandi ed esiti: `git fetch` (nessun commit remoto nuovo), push su `master`.
+
+### 2026-11-03: progetti
+- Richieste: nuovo screenshot di studioroccaromana.it; nuovo progetto kint.ch; ordine e date dei progetti.
+- Modifiche e file toccati:
+  - `public/postsPics/studioroccaromana.jpg` (ritagliato 1390×941, JPG 85%, circa 100 KB) al posto del `.webp`;
+  - `public/postsPics/kint.webp`;
+  - `src/data/items.js`: progetti nell'ordine kint.ch, studioroccaromana.it, Personal Portfolio, Expense Tracker. kint.ch "realizzato a ottobre 2026", titolo verso https://kint.ch/, bottone verso github.com/kint-studio/kint-website-official. studioroccaromana.it "revisionato a novembre 2026".
+- Comandi ed esiti: check e build ok a ogni passo. Un push è stato rifiutato per un commit remoto di Edoardo (1410479): risolto con rebase, nuovi check e push. Ogni deploy è stato verificato sul sito live con `curl`.
+- Scelte tecniche: lo screenshot di studioroccaromana tagliava il titolo su mobile, per questo è stato ritagliato sul contenuto.
+
+### 2026-10-10: link alle aziende (sessione separata di Edoardo)
+- Commit 1410479: campo `url` in `src/data/resume.js`, nome azienda come link in `Resume.jsx` (`.timeline-org a`: colore del testo, arancione in hover), `url` anche nel JSON-LD.
+
+### 2026-10-06: restyling, bilingue, SEO, CV
+- Richieste e modifiche, in ordine:
+  - certificazioni Claude Academy (badge catturati dalle pagine di verifica, logo `claude-png.png`);
+  - tag e loghi cliccabili come filtri;
+  - nuova hero (ruolo rotante, mazzo, poi rimossi battito e sequencer);
+  - navbar a pillola e i18n IT/EN (`src/i18n/`, `public/flags/`);
+  - font Fontsource e bottoni a pillola;
+  - prerender, due URL, SEO e file per agenti (`seo.js`, `entry-server.jsx`, `prerender.mjs`, `check-seo.mjs`, `og-image.png`; foto rinominata `edoardo-gamurrini.png`);
+  - sezione "Esperienza e formazione" (`resume.js`, `Resume.jsx`), poi spostata prima delle certificazioni con sfondi alternati;
+  - testo bianco sui bottoni arancioni, mazzo nascosto su mobile, About senza grassetti ed emoji, bottone "Collegati" LinkedIn, icona GitHub su "Vedi il codice";
+  - screenshot aggiornato di Personal Portfolio;
+  - correzioni dalla code review (modifier-click sui link lingua, sostituzioni letterali nel prerender);
+  - meta tag Search Console (token per la proprietà "Prefisso URL").
+- Spec e piani: `docs/superpowers/specs|plans/2026-10-06-*`.
+- Comandi ed esiti: `check:i18n`, `build` e `check:seo` ok; verifiche visive con Edge headless e pannello browser; detector Impeccable pulito; deploy Netlify verificati sul sito live.
+- Scelte tecniche: i18n senza librerie; lingua dall'URL; prerender con `react-dom/server` invece di headless/Astro; dati unici che alimentano pagina, JSON-LD e llms.txt; nessuna nuova dipendenza tranne i due pacchetti di font.
+
+### 2026-09-29: avvio
+- Clone del repo in `C:\_EDOARDO\z_webProjects\PersonalCV` e lettura di CLAUDE.md. Il sito era già stato migrato a React + Vite (commit 2c57f0a) da una sessione precedente.
+- Valutato il collegamento automatico delle certificazioni a LinkedIn: scartato perché l'API non è disponibile per profili personali e lo scraping viola i termini d'uso.
