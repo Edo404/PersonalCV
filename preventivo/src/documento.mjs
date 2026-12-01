@@ -2,6 +2,7 @@ import {
 	AlignmentType,
 	BorderStyle,
 	Document,
+	ExternalHyperlink,
 	Footer,
 	Paragraph,
 	ShadingType,
@@ -40,7 +41,11 @@ const titoloSezione = (text, larghezza = LARGHEZZA_UTILE) => [
 	}),
 ];
 
-function fascia(telefono) {
+// Clickable contact link, same look as the surrounding meta text
+const link = (text, url) => new ExternalHyperlink({ link: url, children: [new TextRun({ text, color: COLORI.meta })] });
+const telUrl = (telefono) => "tel:" + telefono.replace(/[^\d+]/g, "");
+
+function fascia({ telefono, email }) {
 	const tab = [{ type: TabStopType.RIGHT, position: LARGHEZZA_UTILE }];
 	return new Table({
 		layout: TableLayoutType.FIXED,
@@ -64,7 +69,12 @@ function fascia(telefono) {
 									token("numero", { size: DIMENSIONI.meta, color: COLORI.meta }),
 								],
 							}),
-							meta([new TextRun(`${C.sito} · `), new TextRun(telefono), new TextRun("\t"), token("data")], { tabStops: tab }),
+							meta([
+								link(C.sito, C.sitoUrl), new TextRun(" · "),
+								link(email, `mailto:${email}`), new TextRun(" · "),
+								link(telefono, telUrl(telefono)),
+								new TextRun("\t"), token("data"),
+							], { tabStops: tab }),
 							new Paragraph({ style: "TitoloDocumento", spacing: { before: 520 }, children: [new TextRun(C.aperturaPrima)] }),
 							new Paragraph({ style: "TitoloDocumento", children: [token("cliente", { color: COLORI.accento })] }),
 							testo([new TextRun(C.frase + " " + C.validita), token("validita"), new TextRun(".")], { spacing: { before: 160 } }),
@@ -164,7 +174,7 @@ const STILI = [
 	{ id: "CellaPrezzo", name: "Cella prezzo", basedOn: "Testo", run: { color: COLORI.titoli }, paragraph: { alignment: AlignmentType.RIGHT } },
 ];
 
-export function buildDocument({ telefono }) {
+export function buildDocument({ telefono, email }) {
 	return new Document({
 		creator: C.nome,
 		title: "Preventivo sito web",
@@ -180,9 +190,9 @@ export function buildDocument({ telefono }) {
 						margin: { top: 0, bottom: PAGINA.margine, left: PAGINA.margine, right: PAGINA.margine, footer: 420, header: 0 },
 					},
 				},
-				footers: { default: new Footer({ children: [meta(C.piede)] }) },
+				footers: { default: new Footer({ children: [meta([new TextRun(C.piede), link(C.sito, C.sitoUrl)])] }) },
 				children: [
-					fascia(telefono),
+					fascia({ telefono, email }),
 					meta([new TextRun({ text: C.per + "  ", bold: true }), token("cliente_dati")], { spacing: { before: 280 } }),
 					...titoloSezione(C.compreso.titolo),
 					testo(C.compreso.testo),

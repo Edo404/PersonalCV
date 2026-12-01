@@ -1,6 +1,6 @@
 # Modello Word per i preventivi dei siti web: design
 
-Data: 2026-12-01 · Stato: approvato
+Data: 2026-12-01 · Stato: approvato · Aggiornato: 2026-12-01, email aggiunta come contatto e sito, email e telefono resi cliccabili (richiesta di Edoardo dopo la prova). L'email sta in `dati-locali.json` come il telefono.
 
 ## Scopo e motivo
 Edoardo lavora come freelance a suo nome e realizza siti web per piccole attività e professionisti, per esempio uno studio di fisioterapia o un negozio. Gli serve un modello Word da cui partire per ogni preventivo:
@@ -20,7 +20,7 @@ Il preventivo deve avere lo stile del portfolio (https://edoardogamurrini.netlif
 - Un regime fiscale specifico. Forse farà prestazione occasionale ma non ha deciso, quindi resta solo una riga segnaposto `[Dicitura fiscale]`.
 - Una versione inglese e una fattura: si fa solo il preventivo in italiano.
 - Generare il PDF automaticamente: l'export lo fa Edoardo da Word.
-- Altri dati personali oltre al telefono: niente email, codice fiscale o indirizzo di Edoardo.
+- Altri dati personali oltre a telefono ed email: niente codice fiscale o indirizzo di Edoardo.
 
 ## Anti-obiettivi (fallimenti anche se "funziona")
 - Forme o caselle di testo flottanti che si spostano quando si aggiungono righe.

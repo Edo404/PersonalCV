@@ -6,15 +6,15 @@ import { join } from "node:path";
 import { loadLocalData } from "../src/dati-locali.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "preventivo-"));
-const write = (name, text) => {
+const write = (name, data) => {
 	const p = join(dir, name);
-	writeFileSync(p, text);
+	writeFileSync(p, typeof data === "string" ? data : JSON.stringify(data));
 	return p;
 };
+const OK = { telefono: "+39 333 123 4567", email: "mario.rossi@example.it" };
 
-test("legge il telefono", () => {
-	const p = write("ok.json", '{"telefono":"+39 333 123 4567"}');
-	assert.deepEqual(loadLocalData(p), { telefono: "+39 333 123 4567" });
+test("legge telefono ed email", () => {
+	assert.deepEqual(loadLocalData(write("ok.json", OK)), OK);
 });
 
 test("file mancante", () => {
@@ -23,16 +23,22 @@ test("file mancante", () => {
 });
 
 test("JSON non valido", () => {
-	const p = write("rotto.json", "{telefono:");
-	assert.throws(() => loadLocalData(p), /JSON/);
+	assert.throws(() => loadLocalData(write("rotto.json", "{telefono:")), /JSON/);
 });
 
 test("telefono troppo corto", () => {
-	const p = write("corto.json", '{"telefono":"12"}');
-	assert.throws(() => loadLocalData(p), /telefono/);
+	assert.throws(() => loadLocalData(write("corto.json", { ...OK, telefono: "12" })), /telefono/);
 });
 
 test("numero d'esempio rifiutato", () => {
-	const p = write("esempio.json", '{"telefono":"+39 000 000 0000"}');
-	assert.throws(() => loadLocalData(p), /esempio/);
+	assert.throws(() => loadLocalData(write("esempio.json", { ...OK, telefono: "+39 000 000 0000" })), /esempio/);
+});
+
+test("email mancante o non valida", () => {
+	assert.throws(() => loadLocalData(write("noemail.json", { telefono: OK.telefono })), /email/);
+	assert.throws(() => loadLocalData(write("bademail.json", { ...OK, email: "mario" })), /email/);
+});
+
+test("email d'esempio rifiutata", () => {
+	assert.throws(() => loadLocalData(write("esempioemail.json", { ...OK, email: "nome@example.com" })), /esempio/);
 });

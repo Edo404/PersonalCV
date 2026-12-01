@@ -2,6 +2,7 @@
 export const CONTENUTI = {
 	nome: "Edoardo Gamurrini",
 	sito: "edoardogamurrini.netlify.app",
+	sitoUrl: "https://edoardogamurrini.netlify.app/",
 	numero: "Preventivo n. ",
 	aperturaPrima: "Il nuovo sito di",
 	frase: "Un sito di 5 pagine, chiaro e veloce anche da smartphone, con modulo di contatto.",
@@ -36,7 +37,7 @@ export const CONTENUTI = {
 		luogo: "Luogo e data",
 		firma: "Firma del cliente",
 	},
-	piede: "Edoardo Gamurrini · edoardogamurrini.netlify.app",
+	piede: "Edoardo Gamurrini · ",
 };
 
 // Placeholder labels shown inside the content controls

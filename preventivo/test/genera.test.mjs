@@ -7,14 +7,15 @@ import { toTemplate } from "../src/template.mjs";
 import { COLORI } from "../src/tema.mjs";
 import { CONTENUTI } from "../src/contenuti.mjs";
 
-let ct, doc, styles;
+let ct, doc, styles, rels;
 
 before(async () => {
-	const docx = await Packer.toBuffer(buildDocument({ telefono: "+39 333 & <123> 4567" }));
+	const docx = await Packer.toBuffer(buildDocument({ telefono: "+39 333 & <123> 4567", email: "mario.rossi@example.it" }));
 	const zip = await JSZip.loadAsync(await toTemplate(docx));
 	ct = await zip.file("[Content_Types].xml").async("string");
 	doc = await zip.file("word/document.xml").async("string");
 	styles = await zip.file("word/styles.xml").async("string");
+	rels = (await Promise.all(Object.keys(zip.files).filter((f) => f.endsWith(".rels")).map((f) => zip.file(f).async("string")))).join("");
 });
 
 test("è un template", () => {
@@ -57,8 +58,15 @@ test("niente trattini lunghi", () => {
 	assert.ok(!text.includes("—") && !text.includes("–"));
 });
 
-test("nessun dato personale", () => {
-	assert.ok(!doc.includes("@"));
+test("contatti cliccabili", () => {
+	assert.ok(doc.includes("<w:hyperlink"));
+	assert.ok(rels.includes('Target="https://edoardogamurrini.netlify.app/"'));
+	assert.ok(rels.includes('Target="mailto:mario.rossi@example.it"'));
+	assert.ok(rels.includes('Target="tel:+393331234567"'));
+	assert.ok(doc.includes("mario.rossi@example.it"));
+});
+
+test("nessun altro dato personale", () => {
 	assert.ok(!doc.toLowerCase().includes("gmail"));
 });
 
