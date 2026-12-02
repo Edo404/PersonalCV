@@ -10,7 +10,7 @@ function matchesTag(item, tag) {
 
 export default function Projects() {
 	// activeFilter drives the buttons immediately; shownFilter lags 300ms so the old cards fade out first
-	const [activeFilter, setActiveFilter] = useState({ type: "certification", tag: null });
+	const [activeFilter, setActiveFilter] = useState({ type: "project", tag: null });
 	const [shownFilter, setShownFilter] = useState(activeFilter);
 	const [subExpanded, setSubExpanded] = useState(false);
 	const timer = useRef();
@@ -51,16 +51,16 @@ export default function Projects() {
 
 				<div className="filter-buttons" style={{ textAlign: "center", marginBottom: "2rem" }}>
 					<button
-						className={`filter-btn${activeFilter.type === "certification" ? " active" : ""}`}
-						onClick={() => selectType("certification")}
-					>
-						<i style={{ fontSize: "15px" }} className="fa">{""}</i>    {t("projects.certifications")}
-					</button>
-					<button
 						className={`filter-btn${activeFilter.type === "project" ? " active" : ""}`}
 						onClick={() => selectType("project")}
 					>
 						<i style={{ fontSize: "15px" }} className="fa">{""}</i>    {t("projects.projects")}
+					</button>
+					<button
+						className={`filter-btn${activeFilter.type === "certification" ? " active" : ""}`}
+						onClick={() => selectType("certification")}
+					>
+						<i style={{ fontSize: "15px" }} className="fa">{""}</i>    {t("projects.certifications")}
 					</button>
 				</div>
 
