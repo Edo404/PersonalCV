@@ -303,6 +303,18 @@ export const items = [
 	},
 	{
 		type: "project",
+		image: "/postsPics/viaserlas.jpg",
+		title: "viaserlas.com",
+		titleLink: "https://viaserlas.com/",
+		description: {
+			it: "Sito del Via Serlas Drivers Club, club svizzero di appassionati di Porsche nato tra St. Moritz e l'Engadina che organizza giri sui passi alpini, con galleria video e modulo per i nuovi driver, realizzato con kint a novembre 2026",
+			en: "Website for Via Serlas Drivers Club, a Swiss club of Porsche enthusiasts born between St. Moritz and the Engadine that organises drives over Alpine passes, with a video gallery and a sign-up form for new drivers, built with kint in November 2026",
+		},
+		tags: ["Project", "Web Development"],
+		link: "https://github.com/kint-studio/viaserlas",
+	},
+	{
+		type: "project",
 		image: "/postsPics/kint.webp",
 		title: "kint.ch",
 		titleLink: "https://kint.ch/",
