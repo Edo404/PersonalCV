@@ -21,7 +21,9 @@ index.html            template: <!--app-head--> e <!--app-html--> riempiti dal p
 netlify.toml          build "npm run build", publish "dist" (dist/en/index.html servito su /en/)
 public/               og-image.png 1200×630 · _EG_CV_ENG.pdf · privacyPolicy.txt (solo IT) · flags/it.svg, en.svg · postsPics/
 scripts/              check-i18n.mjs · prerender.mjs · check-seo.mjs
-docs/superpowers/     spec e piani storici (navbar+i18n, SEO) del 2026-10-06
+docs/superpowers/     spec e piani storici (navbar+i18n, SEO del 2026-10-06; preventivo Word del 2026-12-01)
+preventivo/           modello Word .dotx per i preventivi, staccato dal sito (package.json proprio, README, test, verifica.ps1)
+.claude/launch.json   configurazioni "dev" (5173) e "preview" (4173, sito buildato) per il pannello browser
 src/main.jsx          lingua da langFromPath(location.pathname); hydrateRoot se #root ha già markup, altrimenti createRoot; import font
 src/entry-server.jsx  render(lang) con renderToString (usato solo dal prerender)
 src/seo.js            SITE_URL, GOOGLE_SITE_VERIFICATION, PERSON, ISSUERS, AI_CRAWLERS; headTags(), jsonLd(), robotsTxt(), sitemapXml(), llmsTxt()
@@ -35,7 +37,8 @@ src/utils/            scroll.js (scrollToSection) · analytics.js (GA con ID pla
 
 ## Procedure
 **Certificazione o progetto** in `src/data/items.js`:
-- campi: `type` ("certification"|"project"), `title` (nome ufficiale, univoco: è la key React e serve a `DECK_TITLES`), `description` `{it,en}`, `image` `/postsPics/...`, `imageStyle` opzionale (`certImg` 270×200, `badgeImg` 200×200), `tags` (chiavi inglesi), `logos`, `link` (bottone), `titleLink` (titolo cliccabile; se inizia con `#` fa scroll interno), `parent`/`sub` per le sotto-certificazioni;
+- campi: `type` ("certification"|"project"), `title` (nome ufficiale, univoco: è la key React e serve a `DECK_TITLES`), `description` `{it,en}`, `image` `/postsPics/...`, `imageStyle` opzionale (`certImg` 270×200, `badgeImg` 200×200), `tags` (chiavi inglesi), `logos`, `link` (bottone), `titleLink` (titolo cliccabile; se inizia con `#` fa scroll interno; per i progetti con `titleLink` http anche la foto diventa un link, con `tabIndex -1` e `aria-hidden`), `parent`/`sub` per le sotto-certificazioni;
+- progetto nuovo: leggere il sito (se non risponde, chiedere a Edoardo tipo di attività, data e se è fatto con kint; non inventare), ordine dal più recente;
 - tag nuovo → etichetta in `it.js` → `tags`;
 - ente nuovo → voce in `logos` (items.js) **e** nome ufficiale in `ISSUERS` (seo.js);
 - certificazione nuova da mettere nel mazzo della hero → aggiornare `DECK_TITLES` in `Hero.jsx`.
@@ -48,7 +51,8 @@ src/utils/            scroll.js (scrollToSection) · analytics.js (GA con ID pla
 
 **Screenshot dei progetti**: ritagliare sul contenuto prima di inserirli (la card su mobile è circa 1.55:1 e taglia i bordi).
 - Su Windows: Edge headless per leggere WebP e ritagliare via HTML, poi System.Drawing in PowerShell per salvare JPG al 85%.
-- System.Drawing non legge WebP.
+- System.Drawing non legge WebP; i PNG sì (ritaglio + ridimensionamento a 1400 px con `DrawImage`).
+- Le immagini allegate in chat non arrivano su disco: chiedere a Edoardo di salvarle in `public/postsPics/`, poi spostare l'originale fuori da `public/` dopo la conversione.
 
 **Dominio proprio** (se arriverà):
 - cambiare `SITE_URL` in seo.js e `SITE` in check-seo.mjs;
@@ -57,7 +61,7 @@ src/utils/            scroll.js (scrollToSection) · analytics.js (GA con ID pla
 
 **Pubblicare**: push su `master` solo quando Edoardo lo chiede.
 1. Prima `git fetch` e controllare commit remoti: Edoardo lavora anche da altre sessioni. In quel caso fare rebase su origin/master, rifare build e controlli, poi push.
-2. Per verificare il deploy, ciclo `curl` sul sito live finché compare il contenuto nuovo.
+2. Per verificare il deploy, ciclo `curl` sul sito live finché compare il contenuto nuovo. Attenzione: React mette `<!-- -->` tra testo e variabili nell'HTML prerenderizzato, quindi cercare stringhe di attributi (`href=...`) più che testo composto.
 
 ## Vincoli tecnici da non rompere
 - **Lingua dall'URL** (`/` it, `/en/` e `/en` en). Nessun `localStorage` per la lingua. I link del selettore sono `<a href hreflang>`, mantengono l'hash e lasciano al browser Ctrl/Cmd/Shift/Alt-click e i click non primari.
@@ -65,7 +69,7 @@ src/utils/            scroll.js (scrollToSection) · analytics.js (GA con ID pla
 - **Idratazione**: lo stato iniziale deve essere uguale su server e client. Niente `window`, `localStorage` o date variabili nel render; usarli solo negli effetti.
 - **Form Netlify**: modificando campi in `Contact.jsx`, aggiornare anche la copia nascosta in `index.html`. Invio con POST nativo, senza fetch.
 - **Filtri** (`Projects.jsx`):
-  - `activeFilter` = `{ type, tag: null | {kind:"tag"|"logo", value} }`; `shownFilter` è in ritardo di 300ms per la dissolvenza;
+  - `activeFilter` = `{ type, tag: null | {kind:"tag"|"logo", value} }`, iniziale `type: "project"` (Progetti di default, bottone Progetti per primo); `shownFilter` è in ritardo di 300ms per la dissolvenza;
   - un tag presente su tutte le card della sezione equivale a "mostra tutto";
   - con un tag attivo le `sub` sono visibili e la freccia del parent è nascosta.
 - **Navbar**: `openMenu` = `null | "sections" | "language"`, chiusura con click fuori (`pointerdown`) ed Esc.
@@ -89,9 +93,13 @@ src/utils/            scroll.js (scrollToSection) · analytics.js (GA con ID pla
 - I server `npm run dev` / `vite preview` avviati in background si fermano dopo circa 10 minuti.
 
 # Diario delle sessioni
-Ultimo aggiornamento: 2026-12-01
+Ultimo aggiornamento: 2026-12-02
 
 ## Prossimi passi e problemi aperti
+- **Mazzo della hero**: mostra certificazioni ma porta a `#projects`, che ora si apre sui Progetti. Valutare se il click sul mazzo debba selezionare le Certificazioni.
+- **Titolo della sezione**: navbar, hero e h2 dicono ancora "Certificazioni & Progetti"; da decidere se invertire in "Progetti & Certificazioni".
+- **Repo private**: `kint-studio/viaserlas` dà 404 da fuori (privata), quindi "Vedi il codice" mostra un 404 ai visitatori; forse vale anche per `kint-website-official`. Decidere se renderle pubbliche o togliere il bottone.
+- **Descrizione di viaserlas.com** più lunga delle altre: eventualmente togliere "con galleria video e modulo per i nuovi driver".
 - **Form contatti non verificato dopo il prerender**: inviare un messaggio di prova dal sito live e controllare Netlify → Forms.
 - **Search Console**: controllare che la sitemap passi da "Impossibile recuperare" a "Riuscita"; se resta in errore, rimuoverla e reinviarla, poi usare Controllo URL su `/` e `/en/` e seguire "Pagine" e "Rendimento".
 - **A carico di Edoardo**: link al sito da LinkedIn (info di contatto, "In primo piano") e dal campo "Website" del profilo GitHub.
@@ -102,6 +110,19 @@ Ultimo aggiornamento: 2026-12-01
 - **`DECK_TITLES`** della hero va aggiornato a mano quando arrivano nuove certificazioni.
 
 ## Sessioni (la più recente in cima)
+
+### 2026-12-02: Progetti di default, foto cliccabili, viaserlas.com
+- Richieste: sezione Certificazioni & Progetti aperta sui Progetti; nuovo progetto viaserlas.com (prima indicato come .ch) con screenshot fornito, descrizione dal sito e "Vedi il codice" verso github.com/kint-studio/viaserlas; foto dei progetti cliccabili verso il sito.
+- Modifiche e file toccati:
+  - `src/components/Projects.jsx`: filtro iniziale `project`, bottone Progetti per primo;
+  - `src/components/ProjectCard.jsx` + `src/index.css` (`.project-image a`): foto dei progetti con `titleLink` http avvolta in un link (`tabIndex -1`, `aria-hidden`); Personal Portfolio escluso (`#home`);
+  - `public/postsPics/viaserlas.jpg` (ritaglio 1681×885 dello screenshot PNG, ridotto a 1400×737, JPG 85%, 75 KB); `src/data/items.js`: viaserlas.com primo progetto, "realizzato con kint a novembre 2026";
+  - `.claude/launch.json`: configurazione "preview" sulla porta 4173.
+- Comandi ed esiti: `check:i18n`, `build`, `check:seo` ok; verifiche nel pannello browser (preview); commit 4e8e3a1, 0cd3d63, 051185e con push (inclusi i 7 commit locali del preventivo); deploy verificati con `curl`.
+- Scelte tecniche: viaserlas.ch non si risolveva (DNS) e la repo è privata; Edoardo ha corretto il dominio in .com, letto con un subagent web-fetch (solo la home, le sottopagine sono ancore). L'originale PNG dello screenshot è stato spostato fuori da `public/` per non pubblicarlo.
+
+### 2026-12-01: modello Word per i preventivi (sessione separata)
+- Commit 206ed8e … 5461402: spec e piano in `docs/superpowers/`, cartella `preventivo/` con script Node che genera `Preventivo-sito-web.dotx` (una pagina A4, stile del sito), dati personali in `dati-locali.json` ignorato da git, test `npm test`, `verifica.ps1` (Word: una pagina, font incorporati), README. Sito, email e telefono cliccabili nel PDF.
 
 ### 2026-12-01: documentazione di progetto
 - Richieste: creare `PROJECT_CLAUDE.md` e `CLAUDE.md` secondo il protocollo di sessione (project funzionale, claude tecnico), aggiornare il design e il resto del contesto, poi push.

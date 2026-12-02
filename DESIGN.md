@@ -1,5 +1,5 @@
 # Design system: portfolio di Edoardo Gamurrini
-Ultimo aggiornamento: 2026-12-01 · Fonte: `src/index.css` (unico file di stile) e componenti in `src/components/`.
+Ultimo aggiornamento: 2026-12-02 · Fonte: `src/index.css` (unico file di stile) e componenti in `src/components/`.
 
 ## Principi
 - **Leggero e professionale, con personalità.** Fondo chiaro, un solo accento arancione, tipografia moderna non classica, movimento motivato e misurato.
@@ -62,8 +62,9 @@ Ultimo aggiornamento: 2026-12-01 · Fonte: `src/index.css` (unico file di stile)
 - Icone nei bottoni: GitHub su "Vedi il codice", download su "Scarica il CV".
 - Mai angoli squadrati su nuovi bottoni.
 
-### Filtro Certificazioni / Progetti
+### Filtro Progetti / Certificazioni
 - Pillola scura come la navbar, opzioni trasparenti con testo chiaro, opzione attiva arancione con testo bianco.
+- Ordine: Progetti a sinistra, attivo di default; Certificazioni a destra.
 
 ### Tag e loghi degli enti
 - Pill grigie `--gray-200`, 0.8rem; sono bottoni (hover `--gray-300`).
@@ -72,6 +73,7 @@ Ultimo aggiornamento: 2026-12-01 · Fonte: `src/index.css` (unico file di stile)
 ### Card (certificazioni e progetti)
 - Raggio 10px, bordo `--gray-200` (necessario sul fondo bianco), ombra leggera; hover: sale di 10px e l'immagine zooma a 1.1.
 - Area immagine alta 200px con `object-fit: cover`. Badge certificati 270×200, badge quadrati 200×200.
+- Nei progetti con un sito esterno la foto è un link al sito (stesso indirizzo del titolo), senza stili aggiuntivi: resta lo zoom in hover della card.
 
 ### Timeline "Esperienza e formazione" (`Resume.jsx`)
 - Linea verticale 2px: traccia `--gray-300`, riempimento arancione che segue lo scroll (`--progress` da 0 a 1, riferito al centro dello schermo).

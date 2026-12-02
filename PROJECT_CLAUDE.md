@@ -1,5 +1,5 @@
 # PersonalCV, portfolio di Edoardo Gamurrini
-Cartella: `C:\_EDOARDO\z_webProjects\PersonalCV` · Ultimo aggiornamento: 2026-12-01
+Cartella: `C:\_EDOARDO\z_webProjects\PersonalCV` · Ultimo aggiornamento: 2026-12-02
 
 Documenti collegati: `CLAUDE.md` (parte tecnica e diario delle sessioni), `DESIGN.md` (sistema visivo).
 
@@ -24,8 +24,9 @@ Documenti collegati: `CLAUDE.md` (parte tecnica e diario delle sessioni), `DESIG
 3. **Chi sono**: foto, testo personale (lavoro, batteria, finanza personale, orologi e auto) e bottone "Collegati" con logo LinkedIn che apre il profilo.
 4. **Esperienza e formazione**: breve introduzione; timeline verticale (IT Consultant in Avvale, Laurea in Informatica a Urbino, Frontend Developer in kint, stage in Websolute) con linea che diventa arancione scorrendo e un punto per voce; nomi delle aziende cliccabili verso i loro siti; competenze e lingue; bottone "Scarica il CV (PDF)".
 5. **Certificazioni & Progetti**:
-   - filtro Certificazioni / Progetti;
+   - filtro Progetti / Certificazioni, con i **Progetti mostrati di default**;
    - card con immagine, titolo, descrizione, tag, loghi degli enti e bottone ("Vedi certificato" o "Vedi il codice" con icona GitHub);
+   - nei progetti titolo e foto aprono il sito realizzato;
    - tag e loghi cliccabili: filtrano per tema o per ente, con una pillola "✕" per togliere il filtro;
    - "Career Essentials in Project Management" raggruppa 12 sotto-certificazioni PMI/LinkedIn, visibili con il bottone freccia.
 6. **Contatti**: form (nome, email, oggetto, messaggio) gestito da Netlify Forms, link LinkedIn e GitHub.
@@ -33,7 +34,7 @@ Documenti collegati: `CLAUDE.md` (parte tecnica e diario delle sessioni), `DESIG
 
 ### Contenuti
 - **Certificazioni (21)**: 3 Claude Academy (Claude Code in action, Claude Code 101, Claude 101), Career Essentials in Project Management (Microsoft e LinkedIn) con 12 sotto-certificazioni, Private Equity and Venture Capital (Bocconi), Product Management Basics e Product Analytics (Pendo.io), Scrum: The Basics (PMI), Microsoft PL-400.
-- **Progetti (4)**, in quest'ordine: kint.ch (ottobre 2026), studioroccaromana.it (luglio 2022, revisionato a novembre 2026), Personal Portfolio (questo sito), Expense Tracker (React, novembre 2025).
+- **Progetti (5)**, in quest'ordine: viaserlas.com (sito del Via Serlas Drivers Club, club svizzero di appassionati di Porsche, realizzato con kint a novembre 2026), kint.ch (ottobre 2026), studioroccaromana.it (luglio 2022, revisionato a novembre 2026), Personal Portfolio (questo sito), Expense Tracker (React, novembre 2025).
 - **CV**: la fonte è `public/_EG_CV_ENG.pdf`, solo in inglese. Telefono ed email del PDF **non** vanno pubblicati sul sito.
 
 ### Lingue
@@ -61,6 +62,7 @@ Documenti collegati: `CLAUDE.md` (parte tecnica e diario delle sessioni), `DESIG
 - **Hosting statico Netlify** (gratuito): nessun server, nessuna funzione. Netlify Forms per il form contatti.
 - **Font self-hosted** (Fontsource): Bricolage Grotesque per i titoli, Instrument Sans per il resto. Icone Font Awesome 4.7 da CDN.
 - **Controlli automatici**: `check:i18n` (completezza traduzioni e dati) e `check:seo` (output della build).
+- **Strumento collaterale `preventivo/`**: modello Word `.dotx` per i preventivi da freelance di Edoardo, con lo stile del sito. Vive nel repo ma è isolato: dipendenze proprie, nessun impatto su build Netlify e controlli; telefono, email e preventivi compilati restano fuori da git perché il repo è pubblico. Dettagli in `preventivo/README.md` e nello spec del 2026-12-01.
 
 ## Scelte di implementazione generali (con motivo)
 - **Prerender invece di SPA pura**: senza HTML statico gli agenti AI vedevano una pagina vuota e Google indicizzava in ritardo. Scelto `react-dom/server` perché non aggiunge dipendenze e gira sul piano gratuito. Scartati il browser headless in build (lento e fragile) e la migrazione ad Astro/Next (eccessiva).
@@ -100,3 +102,6 @@ Documenti collegati: `CLAUDE.md` (parte tecnica e diario delle sessioni), `DESIG
 | 2026-10-10 | Nomi delle aziende nella timeline collegati ai loro siti | Contesto per chi legge (sessione separata di Edoardo) |
 | 2026-11-03 | Nuovo progetto kint.ch in cima; studioroccaromana.it secondo, con screenshot e data di revisione aggiornati | Lavori recenti in evidenza |
 | 2026-12-01 | Documentazione divisa in PROJECT_CLAUDE.md, CLAUDE.md e DESIGN.md | Protocollo di sessione di Edoardo |
+| 2026-12-01 | Modello Word per i preventivi in `preventivo/` (sessione separata) | Preventivi freelance con lo stile del sito, senza dati personali nel repo pubblico |
+| 2026-12-02 | Sezione Certificazioni & Progetti aperta sui Progetti, bottone Progetti per primo | Richiesta di Edoardo: i lavori realizzati in primo piano |
+| 2026-12-02 | Foto dei progetti cliccabili verso il sito; nuovo progetto viaserlas.com in cima | Richiesta di Edoardo |
