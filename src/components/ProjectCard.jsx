@@ -27,11 +27,19 @@ export default function ProjectCard({ item, visible, onToggleSub, onSelectTag })
 	const style = useFade(visible);
 	const { lang, t } = useLanguage();
 	const isInternal = item.titleLink?.startsWith("#");
+	const image = <img src={item.image} alt={item.title} style={item.imageStyle} />;
 
 	return (
 		<div className="project-card" style={style}>
 			<div className="project-image">
-				<img src={item.image} alt={item.title} style={item.imageStyle} />
+				{/* Project screenshots also open the live site; the title link stays the accessible one */}
+				{item.type === "project" && item.titleLink?.startsWith("http") ? (
+					<a href={item.titleLink} tabIndex={-1} aria-hidden="true">
+						{image}
+					</a>
+				) : (
+					image
+				)}
 			</div>
 			<div className="project-content">
 				<h3>
