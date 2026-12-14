@@ -100,7 +100,7 @@ Ultimo aggiornamento: 2026-12-14
 - **Modello `Proposte-design.dotx`**: provare a mano in Word l'inserimento di una foto in un riquadro (finora verificato solo via script).
 - **Mazzo della hero**: mostra certificazioni ma porta a `#projects`, che ora si apre sui Progetti. Valutare se il click sul mazzo debba selezionare le Certificazioni.
 - **Titolo della sezione**: navbar, hero e h2 dicono ancora "Certificazioni & Progetti"; da decidere se invertire in "Progetti & Certificazioni".
-- **Repo private**: `kint-studio/viaserlas` dà 404 da fuori (privata), quindi "Vedi il codice" mostra un 404 ai visitatori; forse vale anche per `kint-website-official`. Decidere se renderle pubbliche o togliere il bottone.
+- **Repo private**: `kint-studio/viaserlas` e `kint-studio/kint-website-official` danno 404 da fuori (private), quindi "Vedi il codice" mostra un 404 ai visitatori. Decidere se renderle pubbliche o togliere il bottone.
 - **Descrizione di viaserlas.com** più lunga delle altre: eventualmente togliere "con galleria video e modulo per i nuovi driver".
 - **Form contatti non verificato dopo il prerender**: inviare un messaggio di prova dal sito live e controllare Netlify → Forms.
 - **Search Console**: controllare che la sitemap passi da "Impossibile recuperare" a "Riuscita"; se resta in errore, rimuoverla e reinviarla, poi usare Controllo URL su `/` e `/en/` e seguire "Pagine" e "Rendimento".
@@ -112,6 +112,12 @@ Ultimo aggiornamento: 2026-12-14
 - **`DECK_TITLES`** della hero va aggiornato a mano quando arrivano nuove certificazioni.
 
 ## Sessioni (la più recente in cima)
+
+### 2026-12-14: verifica del contesto nel Project
+- Richiesta: controllo in sola lettura del contesto, poi correzione dei soli documenti.
+- Modifiche e file toccati: `DESIGN.md` (il mazzo usa 4 certificazioni scelte a mano, PL-400 voluta); `PROJECT_CLAUDE.md` (sitemap inviata il 6 ottobre 2026); nota di superamento in cima a spec e piano navbar-i18n del 2026-10-06; punto aperto "Repo private" esteso a `kint-website-official`.
+- Comandi ed esiti: in cloud `npm ci`, `check:i18n`, `build`, `check:seo` e `npm test` in `preventivo/` ok.
+- Scelte tecniche: "fai push" vuol dire push diretto su `master`, senza PR. L'ambiente cloud non raggiunge il sito live finché Edoardo non apre la rete: fino ad allora il deploy va dichiarato non verificato.
 
 ### 2026-12-14: passaggio al Project Website_PersonalPortfolio
 - Richiesta: riunire le 3 chat della sezione Website_PersonalPortfolio in un Project con tutto il contesto, la repo e i file .md.

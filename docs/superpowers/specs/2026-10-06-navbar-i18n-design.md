@@ -2,6 +2,8 @@
 
 Data: 2026-10-06 · Stato: approvato da Edoardo in chat
 
+> **Nota (2026-12-14):** la lingua salvata nel browser (`localStorage["language"]`) descritta qui è superata: ora la lingua la decide l'URL (`/` italiano, `/en/` inglese). Vedi `docs/superpowers/specs/2026-10-06-seo-ai-ready-design.md`.
+
 ## Obiettivo
 1. Sostituire l'header attuale con una navbar "a pillola" ispirata al riferimento fornito (stile Kint), adattata alla palette del portfolio.
 2. Rendere il sito bilingue: italiano di default, inglese tramite switch. Lo switch traduce tutti i testi del sito.

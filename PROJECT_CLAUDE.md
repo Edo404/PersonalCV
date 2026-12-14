@@ -46,7 +46,7 @@ Documenti collegati: `CLAUDE.md` (parte tecnica e diario delle sessioni), `DESIG
 - Ogni lingua è una pagina HTML statica completa: crawler e agenti vedono tutto il contenuto senza JavaScript.
 - Head completo: title e description con nome e ruoli, canonical, collegamenti tra lingue (hreflang), anteprima social (Open Graph/Twitter con `og-image.png`), dati strutturati JSON-LD `ProfilePage` + `Person` (ruolo, Italia, foto, profili, competenze, certificazioni, datore di lavoro attuale, università).
 - File per crawler: `robots.txt` (consente esplicitamente i crawler AI), `sitemap.xml`, `llms.txt` (riassunto in inglese per agenti AI).
-- Google Search Console: proprietà "Prefisso URL" verificata con meta tag, sitemap inviata (novembre 2026).
+- Google Search Console: proprietà "Prefisso URL" verificata con meta tag, sitemap inviata il 6 ottobre 2026.
 - Il nome completo "Edoardo Gamurrini" deve restare in title, h1, inizio del testo About, alt della foto e dati strutturati.
 
 ### Accessibilità e movimento

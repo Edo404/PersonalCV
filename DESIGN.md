@@ -1,5 +1,5 @@
 # Design system: portfolio di Edoardo Gamurrini
-Ultimo aggiornamento: 2026-12-02 · Fonte: `src/index.css` (unico file di stile) e componenti in `src/components/`.
+Ultimo aggiornamento: 2026-12-14 · Fonte: `src/index.css` (unico file di stile) e componenti in `src/components/`.
 
 ## Principi
 - **Leggero e professionale, con personalità.** Fondo chiaro, un solo accento arancione, tipografia moderna non classica, movimento motivato e misurato.
@@ -82,7 +82,7 @@ Ultimo aggiornamento: 2026-12-02 · Fonte: `src/index.css` (unico file di stile)
 - Sotto: competenze e lingue in griglia a 2 colonne con separatore in alto, poi bottone secondario per il PDF.
 
 ### Hero (`Hero.jsx`)
-- Due colonne (1.15fr / 0.85fr). Mazzo delle 4 certificazioni più recenti (`DECK_TITLES`), 340px di larghezza, inclinazioni e offset diversi per carta.
+- Due colonne (1.15fr / 0.85fr). Mazzo di 4 certificazioni scelte a mano in `DECK_TITLES` (le 3 Claude Academy e Microsoft PL-400, voluta anche se più vecchia), non le 4 più recenti, 340px di larghezza, inclinazioni e offset diversi per carta.
 - Hover: ventaglio con perno in basso. Inclinazione 3D che segue il mouse (massimo ±6°).
 
 ### Banner cookie
