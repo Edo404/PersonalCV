@@ -10,6 +10,7 @@ dist-ssr
 # quote template: local data and generated files
 preventivo/node_modules/
 preventivo/dati-locali.json
+preventivo/*.local.json
 preventivo/*.dotx
 preventivo/out/
 preventivo/*.docx

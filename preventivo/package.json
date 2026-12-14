@@ -4,7 +4,8 @@
 	"type": "module",
 	"scripts": {
 		"genera": "node genera-modello.mjs",
-		"test": "node --test \"test/*.test.mjs\""
+		"test": "node --test \"test/*.test.mjs\"",
+		"genera:proposte": "node genera-proposte.mjs"
 	},
 	"dependencies": {
 		"docx": "^9.16.2",

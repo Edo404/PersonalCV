@@ -1,7 +1,7 @@
 # PersonalCV, portfolio di Edoardo Gamurrini
-Cartella: `C:\_EDOARDO\z_webProjects\PersonalCV` · Ultimo aggiornamento: 2026-12-02
+Cartella: `C:\_EDOARDO\z_webProjects\PersonalCV` · Ultimo aggiornamento: 2026-12-14
 
-Documenti collegati: `CLAUDE.md` (parte tecnica e diario delle sessioni), `DESIGN.md` (sistema visivo).
+Documenti collegati: `CLAUDE.md` (parte tecnica e diario delle sessioni), `DESIGN.md` (sistema visivo), `docs/STORIA_CHAT.md` (storico delle chat e alternative scartate), `preventivo/README.md` (modelli Word).
 
 ## Scopo e contesto
 - Sito portfolio personale, una sola pagina, di **Edoardo Gamurrini**: Software Analyst / IT Consultant in Italia, con interesse per AI, Project e Product Management.
@@ -62,7 +62,7 @@ Documenti collegati: `CLAUDE.md` (parte tecnica e diario delle sessioni), `DESIG
 - **Hosting statico Netlify** (gratuito): nessun server, nessuna funzione. Netlify Forms per il form contatti.
 - **Font self-hosted** (Fontsource): Bricolage Grotesque per i titoli, Instrument Sans per il resto. Icone Font Awesome 4.7 da CDN.
 - **Controlli automatici**: `check:i18n` (completezza traduzioni e dati) e `check:seo` (output della build).
-- **Strumento collaterale `preventivo/`**: modello Word `.dotx` per i preventivi da freelance di Edoardo, con lo stile del sito. Vive nel repo ma è isolato: dipendenze proprie, nessun impatto su build Netlify e controlli; telefono, email e preventivi compilati restano fuori da git perché il repo è pubblico. Dettagli in `preventivo/README.md` e nello spec del 2026-12-01.
+- **Strumento collaterale `preventivo/`**: due modelli Word `.dotx` per il lavoro da freelance di Edoardo, con lo stile del sito: il preventivo di una pagina e la presentazione di tre proposte di design (11 pagine). Vive nel repo ma è isolato: dipendenze proprie, nessun impatto su build Netlify e controlli; telefono, email e preventivi compilati restano fuori da git perché il repo è pubblico. Dettagli in `preventivo/README.md` e nello spec del 2026-12-01.
 
 ## Scelte di implementazione generali (con motivo)
 - **Prerender invece di SPA pura**: senza HTML statico gli agenti AI vedevano una pagina vuota e Google indicizzava in ritardo. Scelto `react-dom/server` perché non aggiunge dipendenze e gira sul piano gratuito. Scartati il browser headless in build (lento e fragile) e la migrazione ad Astro/Next (eccessiva).
@@ -105,3 +105,5 @@ Documenti collegati: `CLAUDE.md` (parte tecnica e diario delle sessioni), `DESIG
 | 2026-12-01 | Modello Word per i preventivi in `preventivo/` (sessione separata) | Preventivi freelance con lo stile del sito, senza dati personali nel repo pubblico |
 | 2026-12-02 | Sezione Certificazioni & Progetti aperta sui Progetti, bottone Progetti per primo | Richiesta di Edoardo: i lavori realizzati in primo piano |
 | 2026-12-02 | Foto dei progetti cliccabili verso il sito; nuovo progetto viaserlas.com in cima | Richiesta di Edoardo |
+| 2026-12-08 | Secondo modello Word, `Proposte-design.dotx` | Riusare per i prossimi clienti la presentazione di tre direzioni di design |
+| 2026-12-14 | Chat riunite nel Project Website_PersonalPortfolio | Richiesta di Edoardo: un solo posto con contesto, repo e documenti |

@@ -22,7 +22,8 @@ netlify.toml          build "npm run build", publish "dist" (dist/en/index.html 
 public/               og-image.png 1200×630 · _EG_CV_ENG.pdf · privacyPolicy.txt (solo IT) · flags/it.svg, en.svg · postsPics/
 scripts/              check-i18n.mjs · prerender.mjs · check-seo.mjs
 docs/superpowers/     spec e piani storici (navbar+i18n, SEO del 2026-10-06; preventivo Word del 2026-12-01)
-preventivo/           modello Word .dotx per i preventivi, staccato dal sito (package.json proprio, README, test, verifica.ps1)
+docs/STORIA_CHAT.md   storico dettagliato delle 3 chat: richieste, alternative scartate, stato dei file solo locali
+preventivo/           modelli Word .dotx per preventivi e proposte di design, staccati dal sito (package.json proprio, README, test, verifica.ps1)
 .claude/launch.json   configurazioni "dev" (5173) e "preview" (4173, sito buildato) per il pannello browser
 src/main.jsx          lingua da langFromPath(location.pathname); hydrateRoot se #root ha già markup, altrimenti createRoot; import font
 src/entry-server.jsx  render(lang) con renderToString (usato solo dal prerender)
@@ -93,9 +94,10 @@ src/utils/            scroll.js (scrollToSection) · analytics.js (GA con ID pla
 - I server `npm run dev` / `vite preview` avviati in background si fermano dopo circa 10 minuti.
 
 # Diario delle sessioni
-Ultimo aggiornamento: 2026-12-02
+Ultimo aggiornamento: 2026-12-14
 
 ## Prossimi passi e problemi aperti
+- **Modello `Proposte-design.dotx`**: provare a mano in Word l'inserimento di una foto in un riquadro (finora verificato solo via script).
 - **Mazzo della hero**: mostra certificazioni ma porta a `#projects`, che ora si apre sui Progetti. Valutare se il click sul mazzo debba selezionare le Certificazioni.
 - **Titolo della sezione**: navbar, hero e h2 dicono ancora "Certificazioni & Progetti"; da decidere se invertire in "Progetti & Certificazioni".
 - **Repo private**: `kint-studio/viaserlas` dà 404 da fuori (privata), quindi "Vedi il codice" mostra un 404 ai visitatori; forse vale anche per `kint-website-official`. Decidere se renderle pubbliche o togliere il bottone.
@@ -110,6 +112,16 @@ Ultimo aggiornamento: 2026-12-02
 - **`DECK_TITLES`** della hero va aggiornato a mano quando arrivano nuove certificazioni.
 
 ## Sessioni (la più recente in cima)
+
+### 2026-12-14: passaggio al Project Website_PersonalPortfolio
+- Richiesta: riunire le 3 chat della sezione Website_PersonalPortfolio in un Project con tutto il contesto, la repo e i file .md.
+- Modifiche e file toccati: nuovo `docs/STORIA_CHAT.md`; committato il modello delle proposte rimasto fuori da git; nomi di clienti e siti di riferimento spostati dal test a `preventivo/parole-vietate.local.json` (ignorato), perché la repo è pubblica; ripristinato il titolo "Controlli" nel README di `preventivo/`.
+- Comandi ed esiti: `npm test` in `preventivo/` ok.
+- Scelte tecniche: il Project lavora sulla repo GitHub, quindi conta solo ciò che è pubblicato. Si crea con il comando `/send-to-project`, che può lanciare solo Edoardo.
+
+### 2026-12-08: modello Word per le proposte di design (sessione di un altro progetto)
+- Nuovo `Proposte-design.dotx` (11 pagine A4, 33 riquadri immagine, campi condivisi) ricavato da un PDF di tre proposte per un cliente: `preventivo/genera-proposte.mjs`, `src/proposte/`, `test/proposte.test.mjs`, `verifica-proposte.ps1`, comando `npm run genera:proposte`.
+- Esiti: 25 test ok; Word conferma pagine, riquadri, font e aggiornamento dei campi condivisi.
 
 ### 2026-12-02: Progetti di default, foto cliccabili, viaserlas.com
 - Richieste: sezione Certificazioni & Progetti aperta sui Progetti; nuovo progetto viaserlas.com (prima indicato come .ch) con screenshot fornito, descrizione dal sito e "Vedi il codice" verso github.com/kint-studio/viaserlas; foto dei progetti cliccabili verso il sito.
