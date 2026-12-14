@@ -38,7 +38,7 @@ src/utils/            scroll.js (scrollToSection) · analytics.js (GA con ID pla
 
 ## Procedure
 **Certificazione o progetto** in `src/data/items.js`:
-- campi: `type` ("certification"|"project"), `title` (nome ufficiale, univoco: è la key React e serve a `DECK_TITLES`), `description` `{it,en}`, `image` `/postsPics/...`, `imageStyle` opzionale (`certImg` 270×200, `badgeImg` 200×200), `tags` (chiavi inglesi), `logos`, `link` (bottone), `titleLink` (titolo cliccabile; se inizia con `#` fa scroll interno; per i progetti con `titleLink` http anche la foto diventa un link, con `tabIndex -1` e `aria-hidden`), `parent`/`sub` per le sotto-certificazioni;
+- campi: `type` ("certification"|"project"), `title` (nome ufficiale, univoco: è la key React e serve a `DECK_TITLES`), `description` `{it,en}`, `image` `/postsPics/...`, `imageStyle` opzionale (`certImg` 270×200, `badgeImg` 200×200), `tags` (chiavi inglesi), `logos`, `link` (bottone; se manca, la card non ha bottone e llms.txt non scrive "Source"), `titleLink` (titolo cliccabile; se inizia con `#` fa scroll interno; per i progetti con `titleLink` http anche la foto diventa un link, con `tabIndex -1` e `aria-hidden`), `parent`/`sub` per le sotto-certificazioni;
 - progetto nuovo: leggere il sito (se non risponde, chiedere a Edoardo tipo di attività, data e se è fatto con kint; non inventare), ordine dal più recente;
 - tag nuovo → etichetta in `it.js` → `tags`;
 - ente nuovo → voce in `logos` (items.js) **e** nome ufficiale in `ISSUERS` (seo.js);
@@ -100,7 +100,6 @@ Ultimo aggiornamento: 2026-12-14
 - **Modello `Proposte-design.dotx`**: provare a mano in Word l'inserimento di una foto in un riquadro (finora verificato solo via script).
 - **Mazzo della hero**: mostra certificazioni ma porta a `#projects`, che ora si apre sui Progetti. Valutare se il click sul mazzo debba selezionare le Certificazioni.
 - **Titolo della sezione**: navbar, hero e h2 dicono ancora "Certificazioni & Progetti"; da decidere se invertire in "Progetti & Certificazioni".
-- **Repo private**: `kint-studio/viaserlas` e `kint-studio/kint-website-official` danno 404 da fuori (private), quindi "Vedi il codice" mostra un 404 ai visitatori. Decidere se renderle pubbliche o togliere il bottone.
 - **Descrizione di viaserlas.com** più lunga delle altre: eventualmente togliere "con galleria video e modulo per i nuovi driver".
 - **Form contatti non verificato dopo il prerender**: inviare un messaggio di prova dal sito live e controllare Netlify → Forms.
 - **Search Console**: controllare che la sitemap passi da "Impossibile recuperare" a "Riuscita"; se resta in errore, rimuoverla e reinviarla, poi usare Controllo URL su `/` e `/en/` e seguire "Pagine" e "Rendimento".
@@ -112,6 +111,12 @@ Ultimo aggiornamento: 2026-12-14
 - **`DECK_TITLES`** della hero va aggiornato a mano quando arrivano nuove certificazioni.
 
 ## Sessioni (la più recente in cima)
+
+### 2026-12-14: "Vedi il codice" nascosto su viaserlas.com e kint.ch
+- Richiesta: togliere il bottone dai due progetti con repo private (404 per i visitatori), lasciando titolo e foto verso il sito; togliere anche "Source" in llms.txt; conservare gli indirizzi delle repo nella documentazione.
+- Modifiche e file toccati: `src/data/items.js` (tolto `link` dai due progetti); `src/components/ProjectCard.jsx` (bottone solo se `item.link` esiste); `src/seo.js` ("Source" in llms.txt solo se c'è `link`); `PROJECT_CLAUDE.md`.
+- Repo private, non più linkate dal sito: https://github.com/kint-studio/viaserlas e https://github.com/kint-studio/kint-website-official. Se diventano pubbliche, basta rimettere `link` in items.js.
+- Comandi ed esiti: `check:i18n`, `build`, `check:seo` ok; in preview (Playwright, desktop e mobile) i due progetti non hanno bottone, titolo e foto aprono il sito, gli altri tre progetti sono invariati.
 
 ### 2026-12-14: verifica del contesto nel Project
 - Richiesta: controllo in sola lettura del contesto, poi correzione dei soli documenti.

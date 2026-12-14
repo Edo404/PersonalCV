@@ -311,7 +311,6 @@ export const items = [
 			en: "Website for Via Serlas Drivers Club, a Swiss club of Porsche enthusiasts born between St. Moritz and the Engadine that organises drives over Alpine passes, with a video gallery and a sign-up form for new drivers, built with kint in November 2026",
 		},
 		tags: ["Project", "Web Development"],
-		link: "https://github.com/kint-studio/viaserlas",
 	},
 	{
 		type: "project",
@@ -323,7 +322,6 @@ export const items = [
 			en: "Company website for a Swiss communication agency I collaborate with, built in October 2026",
 		},
 		tags: ["Project", "Web Development"],
-		link: "https://github.com/kint-studio/kint-website-official",
 	},
 	{
 		type: "project",

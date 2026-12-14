@@ -171,7 +171,7 @@ ${timeline.map((entry) => `- ${entry.role.en}, ${entry.org} (${entry.place.en}, 
 ${certifications.map((item) => `- [${item.title}](${item.link}): ${item.description.en}${issuers(item) ? ` (issued by ${issuers(item)})` : ""}`).join("\n")}
 
 ## Projects
-${projects.map((item) => `- [${item.title}](${item.titleLink?.startsWith("http") ? item.titleLink : item.link}): ${item.description.en}. Source: ${item.link}`).join("\n")}
+${projects.map((item) => `- [${item.title}](${item.titleLink?.startsWith("http") ? item.titleLink : item.link}): ${item.description.en}.${item.link ? ` Source: ${item.link}` : ""}`).join("\n")}
 
 ## Contact
 Use the contact form on the portfolio or reach out on LinkedIn.

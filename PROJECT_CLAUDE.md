@@ -27,6 +27,7 @@ Documenti collegati: `CLAUDE.md` (parte tecnica e diario delle sessioni), `DESIG
    - filtro Progetti / Certificazioni, con i **Progetti mostrati di default**;
    - card con immagine, titolo, descrizione, tag, loghi degli enti e bottone ("Vedi certificato" o "Vedi il codice" con icona GitHub);
    - nei progetti titolo e foto aprono il sito realizzato;
+   - viaserlas.com e kint.ch non hanno "Vedi il codice": le repo sono private (https://github.com/kint-studio/viaserlas e https://github.com/kint-studio/kint-website-official) e da fuori danno 404;
    - tag e loghi cliccabili: filtrano per tema o per ente, con una pillola "✕" per togliere il filtro;
    - "Career Essentials in Project Management" raggruppa 12 sotto-certificazioni PMI/LinkedIn, visibili con il bottone freccia.
 6. **Contatti**: form (nome, email, oggetto, messaggio) gestito da Netlify Forms, link LinkedIn e GitHub.
@@ -107,3 +108,4 @@ Documenti collegati: `CLAUDE.md` (parte tecnica e diario delle sessioni), `DESIG
 | 2026-12-02 | Foto dei progetti cliccabili verso il sito; nuovo progetto viaserlas.com in cima | Richiesta di Edoardo |
 | 2026-12-08 | Secondo modello Word, `Proposte-design.dotx` | Riusare per i prossimi clienti la presentazione di tre direzioni di design |
 | 2026-12-14 | Chat riunite nel Project Website_PersonalPortfolio | Richiesta di Edoardo: un solo posto con contesto, repo e documenti |
+| 2026-12-14 | Tolto "Vedi il codice" (e "Source" in llms.txt) da viaserlas.com e kint.ch | Repo private di kint-studio: il bottone portava a un 404 |
